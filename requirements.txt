@@ -1,13 +1,8 @@
-# AMD System — Python dependencies
-# Core (required)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+websockets>=12.0
 numpy>=1.24.0
-
-# ASR (GPU path — install only on CUDA-capable machines)
-# faster-whisper>=0.10.0
-# torch>=2.0.0
-
-# LLM fallback (optional — system runs without it)
-# ollama must be running as a local service
-
-# Testing / CI (no CUDA needed — uses stub engines)
-# No extra deps required for stub mode
+webrtcvad-wheels>=2.0.14
+faster-whisper>=1.0.3
+scikit-learn>=1.5.0
+openai>=1.51.0

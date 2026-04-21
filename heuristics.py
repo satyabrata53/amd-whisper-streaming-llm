@@ -1,243 +1,146 @@
-"""
-heuristics.py — Text + audio heuristic scoring for AMD.
+"""Heuristic scoring for real-time answering machine detection."""
 
-All rules run synchronously on every partial transcript update.
-Returns a (label, confidence) tuple that feeds the decision engine.
-"""
+from __future__ import annotations
 
 import re
-import time
-import logging
-from collections import deque
 from dataclasses import dataclass, field
-from typing import Tuple, List, Optional
+from typing import Dict, Iterable, List
 
-import numpy as np
+from vad_module import VADStats
 
-logger = logging.getLogger("heuristics")
-
-# ------------------------------------------------------------------ #
-# Label constants
-# ------------------------------------------------------------------ #
-MACHINE  = "MACHINE"
-HUMAN    = "HUMAN"
-NOTSURE  = "NOTSURE"
-
-# ------------------------------------------------------------------ #
-# Pattern tables
-# ------------------------------------------------------------------ #
-
-# Prefix patterns — matched from start-of-transcript (after stripping)
-_MACHINE_PREFIX_PATTERNS: List[Tuple[str, float]] = [
-    ("leave your message",  0.97),
-    ("after the tone",      0.97),
-    ("leave your",          0.96),
-    ("not available",       0.95),
-    ("voicemail",           0.97),
-    ("press 1",             0.95),
-    ("please leave",        0.95),
-    ("leave a message",     0.97),
-    ("at the tone",         0.96),
-    ("your call",           0.93),
-    ("cannot take",         0.94),
-    ("is not available",    0.95),
-    ("leave me a",          0.94),
-    ("record your message", 0.96),
-    ("you have reached",    0.95),
-    ("we are unable",       0.94),
-    ("thank you for calling", 0.94),
-]
-
-# Substring patterns (anywhere in transcript)
-_MACHINE_SUBSTR_PATTERNS: List[Tuple[str, float]] = [
-    ("voicemail",        0.97),
-    ("after the beep",   0.97),
-    ("after the tone",   0.97),
-    ("please leave",     0.95),
-    ("leave a message",  0.97),
-    ("not available",    0.95),
-    ("press 1",          0.95),
-    ("press one",        0.95),
-    ("automated",        0.92),
-    ("this is a recording", 0.96),
-]
-
-# Human patterns (short greetings → high confidence when text is short)
-_HUMAN_PATTERNS: List[Tuple[str, float]] = [
-    ("hello",       0.88),
-    ("hi ",         0.87),
-    ("hi,",         0.87),
-    ("^hi$",        0.87),
-    ("yes",         0.85),
-    ("who is this", 0.90),
-    ("who's calling", 0.90),
-    ("speaking",    0.86),
-    ("this is",     0.82),      # "this is [name]"
-]
+HUMAN = "HUMAN"
+MACHINE = "MACHINE"
+NOTSURE = "NOTSURE"
 
 
-# ------------------------------------------------------------------ #
-@dataclass
-class HeuristicResult:
-    label:      str    = NOTSURE
-    confidence: float  = 0.0
-    reason:     str    = ""
-    timestamp:  float  = 0.0
+@dataclass(frozen=True, slots=True)
+class PatternRule:
+    value: str
+    score: float
+    mode: str = "substring"
 
 
-# ------------------------------------------------------------------ #
-class SpeechActivityDetector:
-    """
-    Lightweight energy-based speech/silence detector.
-    Tracks cumulative speech duration and detects silence→burst patterns.
-    """
-
-    ENERGY_THRESHOLD = 0.02        # RMS threshold for "speech"
-    SILENCE_MIN_S    = 0.10        # min silence gap to register
-    BURST_MAX_S      = 0.60        # short burst ≤ this → human-like
-
-    def __init__(self, sample_rate: int = 16_000, chunk_ms: int = 20):
-        self._sr        = sample_rate
-        self._chunk_s   = chunk_ms / 1000.0
-        self._history:  deque = deque(maxlen=200)   # 200 × 20ms = 4 s
-        self._speech_s  = 0.0
-        self._silence_s = 0.0
-        self._in_silence = False
-        self._bursts:   List[float] = []             # burst durations (s)
-
-    def push_rms(self, rms: float) -> None:
-        is_speech = rms >= self.ENERGY_THRESHOLD
-        self._history.append(is_speech)
-        if is_speech:
-            self._speech_s  += self._chunk_s
-            if self._in_silence:
-                # silence → speech transition: new burst
-                self._in_silence = False
-                self._bursts.append(0.0)
-            if self._bursts:
-                self._bursts[-1] += self._chunk_s
-        else:
-            self._silence_s  += self._chunk_s
-            self._in_silence  = True
-
-    # ------------------------------------------------------------------ #
-    def machine_bias(self) -> float:
-        """
-        Returns extra confidence bonus toward MACHINE.
-        Continuous speech > 1.2 s with no silence → machine greeting.
-        """
-        if self._speech_s >= 1.2 and self._silence_s < 0.05:
-            return 0.08
-        if self._speech_s >= 0.8 and self._silence_s < 0.03:
-            return 0.04
-        return 0.0
-
-    def human_bias(self) -> float:
-        """
-        Returns extra confidence bonus toward HUMAN.
-        Short burst (< 0.6 s) preceded by silence → human pickup.
-        """
-        if len(self._bursts) >= 1:
-            latest = self._bursts[-1]
-            if latest <= self.BURST_MAX_S and self._silence_s >= self.SILENCE_MIN_S:
-                return 0.05
-        return 0.0
-
-    @property
-    def speech_seconds(self) -> float:
-        return self._speech_s
-
-    @property
-    def silence_seconds(self) -> float:
-        return self._silence_s
+@dataclass(slots=True)
+class HeuristicOutcome:
+    text: str
+    scores: Dict[str, float]
+    top_label: str
+    top_confidence: float
+    reasons: List[str] = field(default_factory=list)
 
 
-# ------------------------------------------------------------------ #
+MACHINE_RULES: tuple[PatternRule, ...] = (
+    PatternRule("leave a message", 0.72, "substring"),
+    PatternRule("leave your message", 0.75, "substring"),
+    PatternRule("after the beep", 0.82, "substring"),
+    PatternRule("after the tone", 0.82, "substring"),
+    PatternRule("not available", 0.74, "substring"),
+    PatternRule("record your message", 0.84, "substring"),
+    PatternRule("press", 0.68, "substring"),
+    PatternRule("you have reached", 0.74, "prefix"),
+    PatternRule(r"\bmailbox\b", 0.76, "regex"),
+    PatternRule(r"\bvoicemail\b", 0.86, "regex"),
+    PatternRule(r"\bautomated\b", 0.70, "regex"),
+)
+
+HUMAN_RULES: tuple[PatternRule, ...] = (
+    PatternRule("hello", 0.72, "prefix"),
+    PatternRule("hi", 0.68, "prefix"),
+    PatternRule("yes", 0.66, "prefix"),
+    PatternRule("who is this", 0.83, "substring"),
+    PatternRule("who's this", 0.83, "substring"),
+    PatternRule("who is calling", 0.78, "substring"),
+    PatternRule("speaking", 0.62, "substring"),
+    PatternRule(r"^\b(hello|hi|yes)\b[\s\.\!\?]*$", 0.82, "regex"),
+)
+
 
 class HeuristicEngine:
-    """
-    Stateful heuristic engine.
-    Call evaluate(text, elapsed_s) after each ASR update.
-    Call push_audio(rms) for every 20ms chunk to feed SAD.
-    """
+    """Blend transcript phrases with conversational timing cues."""
 
-    def __init__(self):
-        self._sad              = SpeechActivityDetector()
-        self._best:            Optional[HeuristicResult] = None
-        self._machine_prefixed = False   # whether a machine prefix was matched
+    def __init__(self) -> None:
+        self._last_text = ""
 
-    # ------------------------------------------------------------------ #
-    def push_audio(self, rms: float) -> None:
-        self._sad.push_rms(rms)
+    def evaluate(self, text: str, vad: VADStats) -> HeuristicOutcome:
+        normalized = self._normalize(text)
+        machine_score = 0.0
+        human_score = 0.0
+        reasons: list[str] = []
 
-    # ------------------------------------------------------------------ #
-    def evaluate(self, text: str, elapsed_s: float) -> HeuristicResult:
-        text = text.strip().lower()
+        if normalized:
+            for rule in MACHINE_RULES:
+                if self._matches(rule, normalized):
+                    machine_score += rule.score
+                    reasons.append(f"machine_{rule.mode}:{rule.value}")
 
-        # ── 1. Machine prefix match (highest priority) ──────────────── #
-        for pattern, base_conf in _MACHINE_PREFIX_PATTERNS:
-            if text.startswith(pattern) or pattern in text[:40]:
-                conf   = min(1.0, base_conf + self._sad.machine_bias())
-                reason = f"machine_prefix:'{pattern}'"
-                result = HeuristicResult(MACHINE, conf, reason, elapsed_s)
-                self._best = result
-                logger.debug(f"[{elapsed_s:.2f}s] {reason} → {conf:.2f}")
-                return result
+            for rule in HUMAN_RULES:
+                if self._matches(rule, normalized):
+                    human_score += rule.score
+                    reasons.append(f"human_{rule.mode}:{rule.value}")
 
-        # ── 2. Machine substring match ───────────────────────────────── #
-        for pattern, base_conf in _MACHINE_SUBSTR_PATTERNS:
-            if re.search(re.escape(pattern), text):
-                conf   = min(1.0, base_conf + self._sad.machine_bias())
-                reason = f"machine_substr:'{pattern}'"
-                result = HeuristicResult(MACHINE, conf, reason, elapsed_s)
-                self._best = result
-                logger.debug(f"[{elapsed_s:.2f}s] {reason} → {conf:.2f}")
-                return result
+        behavior_machine, behavior_human, behavior_reasons = self._behavior_score(normalized, vad)
+        machine_score += behavior_machine
+        human_score += behavior_human
+        reasons.extend(behavior_reasons)
 
-        # ── 3. Human greeting match ──────────────────────────────────── #
-        for pattern, base_conf in _HUMAN_PATTERNS:
-            if re.search(pattern, text):
-                # bonus if transcript is short (short = direct greeting)
-                length_bonus = 0.05 if len(text) < 15 else 0.0
-                conf         = min(1.0, base_conf + length_bonus + self._sad.human_bias())
-                reason       = f"human_pattern:'{pattern}'"
-                result       = HeuristicResult(HUMAN, conf, reason, elapsed_s)
-                if self._best is None or conf > self._best.confidence:
-                    self._best = result
-                logger.debug(f"[{elapsed_s:.2f}s] {reason} → {conf:.2f}")
-                return result
+        machine_score = min(machine_score, 1.0)
+        human_score = min(human_score, 1.0)
+        if machine_score == 0.0 and human_score == 0.0:
+            top_label = NOTSURE
+            top_confidence = 0.5
+        elif machine_score >= human_score:
+            top_label = MACHINE
+            top_confidence = machine_score
+        else:
+            top_label = HUMAN
+            top_confidence = human_score
 
-        # ── 4. Audio-only signals (no text match) ───────────────────── #
-        m_bias = self._sad.machine_bias()
-        h_bias = self._sad.human_bias()
+        self._last_text = normalized or self._last_text
+        return HeuristicOutcome(
+            text=normalized,
+            scores={MACHINE: machine_score, HUMAN: human_score},
+            top_label=top_label,
+            top_confidence=top_confidence,
+            reasons=reasons or ["no_match"],
+        )
 
-        if m_bias > 0:
-            conf   = 0.55 + m_bias
-            reason = "audio:continuous_speech"
-            result = HeuristicResult(MACHINE, conf, reason, elapsed_s)
-            if self._best is None or conf > self._best.confidence:
-                self._best = result
-            return result
+    @staticmethod
+    def _normalize(text: str) -> str:
+        return re.sub(r"\s+", " ", text.strip().lower())
 
-        if h_bias > 0:
-            conf   = 0.55 + h_bias
-            reason = "audio:silence_burst"
-            result = HeuristicResult(HUMAN, conf, reason, elapsed_s)
-            if self._best is None or conf > self._best.confidence:
-                self._best = result
-            return result
+    @staticmethod
+    def _matches(rule: PatternRule, text: str) -> bool:
+        if rule.mode == "prefix":
+            return text.startswith(rule.value)
+        if rule.mode == "regex":
+            return bool(re.search(rule.value, text))
+        return rule.value in text
 
-        # ── 5. NOTSURE fallback ──────────────────────────────────────── #
-        result = HeuristicResult(NOTSURE, 0.45, "no_match", elapsed_s)
-        if self._best is None:
-            self._best = result
-        return result
+    def _behavior_score(self, text: str, vad: VADStats) -> tuple[float, float, list[str]]:
+        machine_score = 0.0
+        human_score = 0.0
+        reasons: list[str] = []
 
-    # ------------------------------------------------------------------ #
-    @property
-    def best(self) -> Optional[HeuristicResult]:
-        return self._best
+        if vad.longest_speech_run >= 1.2 and vad.pause_count == 0:
+            machine_score += 0.26
+            reasons.append("behavior:continuous_speech")
+        elif vad.longest_speech_run >= 0.85 and vad.pause_count == 0:
+            machine_score += 0.14
+            reasons.append("behavior:extended_greeting")
 
-    @property
-    def sad(self) -> SpeechActivityDetector:
-        return self._sad
+        if vad.speech_duration <= 0.65 and vad.longest_silence >= 0.2 and vad.speech_started:
+            human_score += 0.24
+            reasons.append("behavior:short_greeting_pause")
+
+        if text in {"hello", "hi", "yes"} and vad.longest_silence >= 0.18:
+            human_score += 0.14
+            reasons.append("behavior:direct_human_pickup")
+
+        if len(text.split()) > 7 and vad.longest_silence < 0.1:
+            machine_score += 0.18
+            reasons.append("behavior:long_no_pause_transcript")
+
+        if vad.speech_duration == 0 and vad.silence_duration >= 1.0:
+            reasons.append("behavior:silence_only")
+
+        return machine_score, human_score, reasons

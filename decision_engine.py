@@ -1,187 +1,162 @@
-"""
-decision_engine.py — Timing-controlled AMD decision engine.
+"""Confidence aggregation and final decision rules for streaming AMD."""
 
-Strict rules:
-  • confidence ≥ 0.95              → RETURN IMMEDIATELY
-  • time ≥ 1.5 s AND conf ≥ 0.85  → RETURN
-  • HARD TIMEOUT 2.0 s             → RETURN BEST (or NOTSURE)
+from __future__ import annotations
 
-Thread-safe; can be polled or driven by callbacks.
-"""
+from collections import deque
+from dataclasses import dataclass, field
+from typing import Deque, Dict, List, Optional
 
-import time
-import threading
-import logging
-from dataclasses import dataclass
-from typing import Optional, Callable
-
-from heuristics import HeuristicResult, MACHINE, HUMAN, NOTSURE
-
-logger = logging.getLogger("decision_engine")
-
-# ------------------------------------------------------------------ #
-TIMEOUT_HARD_S   = 2.0
-TIMEOUT_EARLY_S  = 1.5
-CONF_IMMEDIATE   = 0.95
-CONF_EARLY       = 0.85
+from heuristics import HUMAN, MACHINE, NOTSURE
 
 
-@dataclass
-class Decision:
-    label:      str
+EARLY_DECISION_CONFIDENCE = 0.90
+EARLY_DECISION_TIME = 1.5
+FINAL_DECISION_TIME = 2.0
+FLIP_MARGIN = 0.12
+
+
+@dataclass(slots=True)
+class ScoreFrame:
+    timestamp: float
+    machine: float
+    human: float
+    source: str
+    reasons: List[str] = field(default_factory=list)
+
+
+@dataclass(slots=True)
+class AggregateState:
+    timestamp: float
+    label: str
     confidence: float
-    reason:     str
-    elapsed_s:  float
-    trigger:    str      # "immediate" | "early" | "timeout"
-
-    def __str__(self) -> str:
-        return (
-            f"[{self.elapsed_s:.2f}s] DECISION: {self.label} "
-            f"(conf={self.confidence:.2f}, trigger={self.trigger}, reason={self.reason})"
-        )
+    ema_scores: Dict[str, float]
+    raw_scores: Dict[str, float]
+    source: str
+    reasons: List[str]
 
 
-# ------------------------------------------------------------------ #
+@dataclass(slots=True)
+class FinalDecision:
+    label: str
+    confidence: float
+    timestamp: float
+    trigger: str
+    reasons: List[str]
+
 
 class DecisionEngine:
-    """
-    Consumes HeuristicResult updates and fires a Decision exactly once.
+    """Stabilize noisy streaming scores and guarantee a result by 2 seconds."""
 
-    Usage:
-        engine = DecisionEngine(on_decision=my_callback)
-        engine.start()
-        # feed updates:
-        engine.update(heuristic_result)
-        # ... at 2.0 s the timeout fires automatically
-    """
+    def __init__(self, ema_alpha: float = 0.38, history_limit: int = 32) -> None:
+        self.ema_alpha = ema_alpha
+        self.history: Deque[ScoreFrame] = deque(maxlen=history_limit)
+        self.ema_scores = {MACHINE: 0.5, HUMAN: 0.5}
+        self.best_state: Optional[AggregateState] = None
+        self.final_decision: Optional[FinalDecision] = None
+        self._locked_label: Optional[str] = None
 
-    def __init__(
-        self,
-        on_decision: Optional[Callable[[Decision], None]] = None,
-    ):
-        self._on_decision = on_decision
-        self._t_start:     Optional[float] = None
-        self._decided      = threading.Event()
-        self._decision:    Optional[Decision] = None
-        self._lock         = threading.Lock()
+    def update(self, machine: float, human: float, timestamp: float, source: str, reasons: List[str]) -> AggregateState:
+        total = max(machine + human, 1e-6)
+        machine_norm = machine / total
+        human_norm = human / total
+        self.history.append(ScoreFrame(timestamp, machine_norm, human_norm, source, reasons))
 
-        # Watchdog thread fires hard timeout
-        self._watchdog:    Optional[threading.Thread] = None
-        self._latest_hr:   Optional[HeuristicResult] = None
+        self.ema_scores[MACHINE] = (self.ema_alpha * machine_norm) + ((1 - self.ema_alpha) * self.ema_scores[MACHINE])
+        self.ema_scores[HUMAN] = (self.ema_alpha * human_norm) + ((1 - self.ema_alpha) * self.ema_scores[HUMAN])
 
-    # ------------------------------------------------------------------ #
-    def start(self) -> None:
-        self._t_start = time.perf_counter()
-        self._watchdog = threading.Thread(
-            target=self._watchdog_loop, daemon=True, name="DecisionWatchdog"
+        label = MACHINE if self.ema_scores[MACHINE] >= self.ema_scores[HUMAN] else HUMAN
+        confidence = max(self.ema_scores[MACHINE], self.ema_scores[HUMAN])
+        label, confidence = self._stabilize_label(label, confidence)
+
+        state = AggregateState(
+            timestamp=timestamp,
+            label=label,
+            confidence=confidence,
+            ema_scores=dict(self.ema_scores),
+            raw_scores={MACHINE: machine_norm, HUMAN: human_norm},
+            source=source,
+            reasons=list(reasons),
         )
-        self._watchdog.start()
-        logger.info("DecisionEngine started — hard timeout in 2.0 s")
 
-    # ------------------------------------------------------------------ #
-    def update(self, hr: HeuristicResult) -> None:
-        """Feed a new heuristic result.  May trigger an immediate decision."""
-        if self._decided.is_set():
-            return
+        if self.best_state is None or state.confidence >= self.best_state.confidence:
+            self.best_state = state
+        return state
 
-        with self._lock:
-            self._latest_hr = hr
+    def maybe_finalize(self, state: AggregateState) -> Optional[FinalDecision]:
+        if self.final_decision is not None:
+            return self.final_decision
 
-        elapsed = self._elapsed()
-        label   = hr.label
-        conf    = hr.confidence
+        if state.confidence >= EARLY_DECISION_CONFIDENCE and state.timestamp <= EARLY_DECISION_TIME:
+            return self._finalize(state, "early")
+        if state.timestamp >= FINAL_DECISION_TIME:
+            return self.finalize_timeout(state.timestamp)
+        return None
 
-        # Rule 1: Immediate (any time) — conf ≥ 0.95
-        if conf >= CONF_IMMEDIATE and label != NOTSURE:
-            self._emit(label, conf, hr.reason, "immediate")
-            return
+    def finalize_timeout(self, timestamp: float) -> FinalDecision:
+        if self.final_decision is not None:
+            return self.final_decision
 
-        # Rule 2: Early return — time ≥ 1.5 s AND conf ≥ 0.85
-        if elapsed >= TIMEOUT_EARLY_S and conf >= CONF_EARLY and label != NOTSURE:
-            self._emit(label, conf, hr.reason, "early")
-            return
+        if self.best_state is None:
+            self.final_decision = FinalDecision(
+                label=NOTSURE,
+                confidence=0.5,
+                timestamp=timestamp,
+                trigger="timeout",
+                reasons=["timeout_without_signal"],
+            )
+            return self.final_decision
 
-    # ------------------------------------------------------------------ #
-    def _watchdog_loop(self) -> None:
-        """Fires the hard 2.0 s timeout."""
-        deadline = self._t_start + TIMEOUT_HARD_S
-        while not self._decided.is_set():
-            remaining = deadline - time.perf_counter()
-            if remaining <= 0:
-                self._fire_timeout()
-                return
-            # sleep in short increments to stay responsive
-            time.sleep(min(remaining, 0.05))
+        state = self.best_state
+        return self._finalize(
+            AggregateState(
+                timestamp=timestamp,
+                label=state.label,
+                confidence=state.confidence,
+                ema_scores=state.ema_scores,
+                raw_scores=state.raw_scores,
+                source=state.source,
+                reasons=state.reasons + ["timeout_best_available"],
+            ),
+            "timeout",
+        )
 
-    def _fire_timeout(self) -> None:
-        if self._decided.is_set():
-            return
-        with self._lock:
-            hr = self._latest_hr
-
-        if hr and hr.label != NOTSURE:
-            self._emit(hr.label, hr.confidence, hr.reason + "+timeout", "timeout")
+    def apply_fallback_result(self, label: str, confidence: float, timestamp: float, source: str) -> AggregateState:
+        if label == MACHINE:
+            machine = confidence
+            human = max(0.05, 1.0 - confidence)
+        elif label == HUMAN:
+            human = confidence
+            machine = max(0.05, 1.0 - confidence)
         else:
-            self._emit(NOTSURE, 0.0, "hard_timeout_no_signal", "timeout")
+            machine = human = 0.5
+        return self.update(machine, human, timestamp, source, [f"{source}:{label.lower()}"])
 
-    # ------------------------------------------------------------------ #
-    def _emit(self, label: str, conf: float, reason: str, trigger: str) -> None:
-        if self._decided.is_set():
-            return
-        elapsed = self._elapsed()
-        decision = Decision(
-            label      = label,
-            confidence = conf,
-            reason     = reason,
-            elapsed_s  = elapsed,
-            trigger    = trigger,
+    def _finalize(self, state: AggregateState, trigger: str) -> FinalDecision:
+        self.final_decision = FinalDecision(
+            label=state.label,
+            confidence=state.confidence,
+            timestamp=state.timestamp,
+            trigger=trigger,
+            reasons=list(state.reasons),
         )
-        with self._lock:
-            self._decision = decision
-        self._decided.set()
-        logger.info(str(decision))
-        if self._on_decision:
-            self._on_decision(decision)
+        return self.final_decision
 
-    # ------------------------------------------------------------------ #
-    def wait(self, timeout: float = TIMEOUT_HARD_S + 0.5) -> Optional[Decision]:
-        """Block until a decision is made (or timeout + buffer)."""
-        self._decided.wait(timeout=timeout)
-        with self._lock:
-            return self._decision
+    def _stabilize_label(self, current_label: str, current_confidence: float) -> tuple[str, float]:
+        other_label = HUMAN if current_label == MACHINE else MACHINE
+        margin = self.ema_scores[current_label] - self.ema_scores[other_label]
 
-    @property
-    def is_decided(self) -> bool:
-        return self._decided.is_set()
+        if self._locked_label is None and current_confidence >= 0.78:
+            self._locked_label = current_label
+            return current_label, current_confidence
 
-    @property
-    def decision(self) -> Optional[Decision]:
-        with self._lock:
-            return self._decision
+        if self._locked_label is None:
+            return current_label, current_confidence
 
-    def _elapsed(self) -> float:
-        if self._t_start is None:
-            return 0.0
-        return time.perf_counter() - self._t_start
+        if current_label != self._locked_label and margin < FLIP_MARGIN:
+            locked_confidence = self.ema_scores[self._locked_label]
+            return self._locked_label, locked_confidence
 
-    # ------------------------------------------------------------------ #
-    # Allow LLM to submit a late result (ignored if already decided)
-    # ------------------------------------------------------------------ #
-    def submit_llm_result(self, label: str, conf: float) -> bool:
-        """
-        Returns True if the LLM result was accepted (influenced the decision),
-        False if it arrived too late and was discarded.
-        """
-        if self._decided.is_set():
-            logger.debug(f"LLM result ({label} {conf:.2f}) arrived AFTER decision — ignored")
-            return False
-        # treat as a heuristic update
-        from heuristics import HeuristicResult
-        hr = HeuristicResult(
-            label      = label,
-            confidence = conf,
-            reason     = "llm_fallback",
-            timestamp  = self._elapsed(),
-        )
-        self.update(hr)
-        return True
+        if current_label != self._locked_label and margin >= FLIP_MARGIN:
+            self._locked_label = current_label
+
+        return current_label, current_confidence
