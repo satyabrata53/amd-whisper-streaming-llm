@@ -1,0 +1,802 @@
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.31,
+  "time": 0.297,
+  "label": "MACHINE",
+  "machine_score": 0.31,
+  "human_score": 0.31,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.3,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.3,
+    "speech_frames": 15,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.1922,
+  "time": 0.313,
+  "label": "MACHINE",
+  "machine_score": 0.1922,
+  "human_score": 0.1922,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.32,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.32,
+    "speech_frames": 16,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.1192,
+  "time": 0.327,
+  "label": "MACHINE",
+  "machine_score": 0.1192,
+  "human_score": 0.1192,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.34,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.34,
+    "speech_frames": 17,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0739,
+  "time": 0.348,
+  "label": "MACHINE",
+  "machine_score": 0.0739,
+  "human_score": 0.0739,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.36000000000000004,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.36000000000000004,
+    "speech_frames": 18,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0458,
+  "time": 0.378,
+  "label": "MACHINE",
+  "machine_score": 0.0458,
+  "human_score": 0.0458,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.38000000000000006,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.38000000000000006,
+    "speech_frames": 19,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0284,
+  "time": 0.39,
+  "label": "MACHINE",
+  "machine_score": 0.0284,
+  "human_score": 0.0284,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.4000000000000001,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.4000000000000001,
+    "speech_frames": 20,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0176,
+  "time": 0.405,
+  "label": "MACHINE",
+  "machine_score": 0.0176,
+  "human_score": 0.0176,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.4200000000000001,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.4200000000000001,
+    "speech_frames": 21,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0109,
+  "time": 0.432,
+  "label": "MACHINE",
+  "machine_score": 0.0109,
+  "human_score": 0.0109,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.4400000000000001,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.4400000000000001,
+    "speech_frames": 22,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0068,
+  "time": 0.446,
+  "label": "MACHINE",
+  "machine_score": 0.0068,
+  "human_score": 0.0068,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.46000000000000013,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.46000000000000013,
+    "speech_frames": 23,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0042,
+  "time": 0.465,
+  "label": "MACHINE",
+  "machine_score": 0.0042,
+  "human_score": 0.0042,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.48000000000000015,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.48000000000000015,
+    "speech_frames": 24,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0026,
+  "time": 0.489,
+  "label": "MACHINE",
+  "machine_score": 0.0026,
+  "human_score": 0.0026,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.5000000000000001,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.5000000000000001,
+    "speech_frames": 25,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0016,
+  "time": 0.509,
+  "label": "MACHINE",
+  "machine_score": 0.0016,
+  "human_score": 0.0016,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.5200000000000001,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.5200000000000001,
+    "speech_frames": 26,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.001,
+  "time": 0.529,
+  "label": "MACHINE",
+  "machine_score": 0.001,
+  "human_score": 0.001,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.5400000000000001,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.5400000000000001,
+    "speech_frames": 27,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0006,
+  "time": 0.545,
+  "label": "MACHINE",
+  "machine_score": 0.0006,
+  "human_score": 0.0006,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.5600000000000002,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.5600000000000002,
+    "speech_frames": 28,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0004,
+  "time": 0.572,
+  "label": "MACHINE",
+  "machine_score": 0.0004,
+  "human_score": 0.0004,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.5800000000000002,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.5800000000000002,
+    "speech_frames": 29,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0002,
+  "time": 0.587,
+  "label": "MACHINE",
+  "machine_score": 0.0002,
+  "human_score": 0.0002,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.6000000000000002,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.6000000000000002,
+    "speech_frames": 30,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0001,
+  "time": 0.612,
+  "label": "MACHINE",
+  "machine_score": 0.0001,
+  "human_score": 0.0001,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.6200000000000002,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.6200000000000002,
+    "speech_frames": 31,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0001,
+  "time": 0.628,
+  "label": "MACHINE",
+  "machine_score": 0.0001,
+  "human_score": 0.0001,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.6400000000000002,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.6400000000000002,
+    "speech_frames": 32,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0001,
+  "time": 0.654,
+  "label": "MACHINE",
+  "machine_score": 0.0001,
+  "human_score": 0.0001,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.6600000000000003,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.6600000000000003,
+    "speech_frames": 33,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.669,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.6800000000000003,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.6800000000000003,
+    "speech_frames": 34,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.688,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.7000000000000003,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.7000000000000003,
+    "speech_frames": 35,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.717,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.7200000000000003,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.7200000000000003,
+    "speech_frames": 36,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.724,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.7400000000000003,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.7400000000000003,
+    "speech_frames": 37,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.759,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.7600000000000003,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.7600000000000003,
+    "speech_frames": 38,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.764,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.7800000000000004,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.7800000000000004,
+    "speech_frames": 39,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.785,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.8000000000000004,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.8000000000000004,
+    "speech_frames": 40,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.813,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.8200000000000004,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.8200000000000004,
+    "speech_frames": 41,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.0,
+  "time": 0.836,
+  "label": "MACHINE",
+  "machine_score": 0.0,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "no_match"
+  ],
+  "vad": {
+    "speech_duration": 0.8400000000000004,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.8400000000000004,
+    "speech_frames": 42,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.38,
+  "time": 0.85,
+  "label": "MACHINE",
+  "machine_score": 0.38,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "behavior:extended_greeting"
+  ],
+  "vad": {
+    "speech_duration": 0.8600000000000004,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.8600000000000004,
+    "speech_frames": 43,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.6156,
+  "time": 0.869,
+  "label": "MACHINE",
+  "machine_score": 0.6156,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "behavior:extended_greeting"
+  ],
+  "vad": {
+    "speech_duration": 0.8800000000000004,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.8800000000000004,
+    "speech_frames": 44,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.7617,
+  "time": 0.89,
+  "label": "MACHINE",
+  "machine_score": 0.7617,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "behavior:extended_greeting"
+  ],
+  "vad": {
+    "speech_duration": 0.9000000000000005,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.9000000000000005,
+    "speech_frames": 45,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.8522,
+  "time": 0.907,
+  "label": "MACHINE",
+  "machine_score": 0.8522,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "behavior:extended_greeting"
+  ],
+  "vad": {
+    "speech_duration": 0.9200000000000005,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.9200000000000005,
+    "speech_frames": 46,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "partial",
+  "text": "",
+  "confidence": 0.9084,
+  "time": 0.924,
+  "label": "MACHINE",
+  "machine_score": 0.9084,
+  "human_score": 0.0,
+  "asr_latency_ms": 0.0,
+  "reasons": [
+    "behavior:extended_greeting"
+  ],
+  "vad": {
+    "speech_duration": 0.9400000000000005,
+    "silence_duration": 0.0,
+    "pause_count": 0,
+    "longest_silence": 0.0,
+    "longest_speech_run": 0.9400000000000005,
+    "speech_frames": 47,
+    "silence_frames": 0,
+    "speech_started": true,
+    "last_gap": 0.0
+  }
+}
+{
+  "type": "final",
+  "label": "MACHINE",
+  "confidence": 0.9084,
+  "time": 0.924,
+  "reasons": [
+    "behavior:extended_greeting"
+  ],
+  "trigger": "early"
+}
